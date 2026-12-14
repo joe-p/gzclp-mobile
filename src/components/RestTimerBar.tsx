@@ -1,14 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
-import { AppState, View, StyleSheet } from 'react-native'
-import { restStatus } from '../domain/rest'
-import type { RestPhase } from '../domain/rest'
+import { Pressable, StyleSheet, View } from 'react-native'
 import { formatDuration } from '../domain/units'
-import { confirmAction } from '../platform/confirm'
-import { hapticSuccess, hapticWarning } from '../platform/haptics'
 import { radius, spacing, useStyles, useTheme } from '../theme'
 import type { Colors } from '../theme'
 import { AppText } from './ui/AppText'
 import { Button } from './ui/Button'
+import { REST_PHASE_LABELS, confirmEndRest, useRestClock } from './restTimerView'
 
 interface RestTimerBarProps {
   startedAt: number
@@ -16,72 +12,43 @@ interface RestTimerBarProps {
   max: number
   haptics: boolean
   onDismiss: () => void
+  /** When set, tapping the timer opens the full-screen countdown. */
+  onExpand?: () => void
 }
 
-const PHASE_LABELS: Record<RestPhase, string> = {
-  blocked: 'Resting',
-  ready: 'Rest ready',
-  max: 'Max rest',
-}
-
-export function RestTimerBar({ startedAt, min, max, haptics, onDismiss }: RestTimerBarProps) {
-  const [now, setNow] = useState(() => Date.now())
-  const lastPhaseRef = useRef<RestPhase | null>(null)
+export function RestTimerBar({
+  startedAt,
+  min,
+  max,
+  haptics,
+  onDismiss,
+  onExpand,
+}: RestTimerBarProps) {
+  const status = useRestClock(startedAt, min, max, haptics)
   const styles = useStyles(createStyles)
   const { colors } = useTheme()
 
-  useEffect(() => {
-    const tick = () => setNow(Date.now())
-    const id = setInterval(tick, 250)
-    // Backgrounded timers are throttled, so resync the moment the app returns.
-    const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') tick()
-    })
-    return () => {
-      clearInterval(id)
-      subscription.remove()
-    }
-  }, [])
-
-  const elapsed = Math.max(0, (now - startedAt) / 1000)
-  const status = restStatus(min, max, elapsed)
   const blocked = status.phase === 'blocked'
   const maxed = status.phase === 'max'
   const timeLabel = blocked ? formatDuration(status.toMin) : `+${formatDuration(status.overtime)}`
-
-  useEffect(() => {
-    const previous = lastPhaseRef.current
-    lastPhaseRef.current = status.phase
-    if (!haptics || previous === null || previous === status.phase) return
-    if (status.phase === 'blocked') return
-    if (status.phase === 'max') hapticWarning()
-    else hapticSuccess()
-  }, [status.phase, haptics])
+  const label = `${REST_PHASE_LABELS[status.phase]}, ${timeLabel}`
 
   const skip = async () => {
-    if (blocked) {
-      const confirmed = await confirmAction({
-        title: 'End rest early?',
-        message: `The minimum is ${formatDuration(min)}. You have ${formatDuration(
-          status.toMin,
-        )} left.`,
-        confirmLabel: 'End rest',
-      })
-      if (!confirmed) return
-    }
+    if (!(await confirmEndRest(min, status.toMin))) return
     onDismiss()
   }
 
   return (
     <View style={styles.wrap}>
-      <View
-        accessibilityRole="timer"
-        accessibilityLabel={`${PHASE_LABELS[status.phase]}, ${timeLabel}`}
-        style={[
-          styles.timer,
-          status.phase === 'ready' && styles.ready,
-          maxed && styles.maxed,
-        ]}
+      <Pressable
+        accessibilityRole={onExpand ? 'button' : 'timer'}
+        accessibilityLabel={onExpand ? `${label}. Open full-screen timer` : label}
+        accessibilityHint={
+          onExpand ? 'Shows a large countdown you can read from a distance' : undefined
+        }
+        disabled={!onExpand}
+        onPress={onExpand}
+        style={[styles.timer, status.phase === 'ready' && styles.ready, maxed && styles.maxed]}
       >
         <View
           style={[
@@ -101,7 +68,7 @@ export function RestTimerBar({ startedAt, min, max, haptics, onDismiss }: RestTi
               maxed && styles.missText,
             ]}
           >
-            {PHASE_LABELS[status.phase]}
+            {REST_PHASE_LABELS[status.phase]}
           </AppText>
           <View style={styles.line}>
             <AppText
@@ -121,7 +88,7 @@ export function RestTimerBar({ startedAt, min, max, haptics, onDismiss }: RestTi
             )}
           </View>
         </View>
-      </View>
+      </Pressable>
       <Button
         label={blocked ? 'Skip' : 'Done'}
         variant="ghost"

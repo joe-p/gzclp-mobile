@@ -25,6 +25,7 @@ export const DEFAULT_SETTINGS: Settings = {
   setupComplete: false,
   haptics: true,
   restAlerts: true,
+  restFullScreen: false,
   profile: null,
 }
 

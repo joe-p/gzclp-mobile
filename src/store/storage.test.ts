@@ -144,6 +144,18 @@ describe('migrate', () => {
     expect(disabled?.settings.restAlerts).toBe(false)
   })
 
+  it('defaults the full-screen rest timer off and preserves an explicit opt-in', () => {
+    const initial = createInitialData()
+    const off = migrate({
+      ...initial,
+      settings: { ...initial.settings, restFullScreen: undefined },
+    })
+    expect(off?.settings.restFullScreen).toBe(false)
+
+    const on = migrate({ ...initial, settings: { ...initial.settings, restFullScreen: true } })
+    expect(on?.settings.restFullScreen).toBe(true)
+  })
+
   it('clamps an out-of-range strength profile on import', () => {
     const data = migrate({
       version: 9,

@@ -136,6 +136,8 @@ export interface Settings {
   haptics: boolean
   /** Schedule local notifications when rest is ready and at max rest. */
   restAlerts: boolean
+  /** Let the rest timer take over the whole screen so it reads from a distance. */
+  restFullScreen: boolean
   /** Null until the lifter opts in to strength standards. */
   profile: LifterProfile | null
 }

@@ -354,6 +354,7 @@ export function migrate(raw: unknown): AppData | null {
     setupComplete: rawSettings.setupComplete === true,
     haptics: rawSettings.haptics !== false,
     restAlerts: rawSettings.restAlerts !== false,
+    restFullScreen: rawSettings.restFullScreen === true,
     profile: normalizeProfile(rawSettings.profile),
   }
 

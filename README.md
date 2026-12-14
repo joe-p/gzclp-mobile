@@ -32,7 +32,9 @@ math, strength standards, and backup format are the same.
   optional check-offs, never affect progression, and T3 has none.
 - **Rest timer** starts when you log a set. Each tier has a configurable min/max. The timer sits in
   the pinned "Up next" card, holds the next set until the minimum (or a confirmed early skip),
-  warns at the maximum, and can send a local notification if the phone is locked.
+  warns at the maximum, and can send a local notification if the phone is locked. Settings can make
+  the countdown fill the screen so it reads from across the room, with a Minimize button back to the
+  compact bar.
 - **Native touches:** rest haptics, screen-awake during a workout, share-sheet backup export,
   document-picker import, and `AppState` catch-up after the app was backgrounded.
 - **History** of every session: sets, AMRAP reps, e1RM, warmups, and the weight earned next time.

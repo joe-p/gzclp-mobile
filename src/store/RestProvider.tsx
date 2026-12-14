@@ -16,8 +16,12 @@ export interface RestContextValue {
   /** The timer for the active session only. */
   rest: RestTimerState | null
   resting: boolean
+  /** The full-screen countdown is tucked away for the current rest. */
+  minimized: boolean
   startRest: (tier: Tier) => void
   dismissRest: () => void
+  minimizeRest: () => void
+  expandRest: () => void
 }
 
 const RestContext = createContext<RestContextValue | null>(null)
@@ -31,6 +35,8 @@ export function useRest(): RestContextValue {
 export function RestProvider({ children }: { children: ReactNode }) {
   const { data } = useApp()
   const [rest, setRest] = useState<RestTimerState | null>(() => loadRestTimer())
+  // Keyed by the rest start so a new rest opens the full-screen view again.
+  const [minimizedFor, setMinimizedFor] = useState<number | null>(null)
   const [notificationsReady, setNotificationsReady] = useState(false)
   const notificationIds = useRef<string[]>([])
   const scheduledFor = useRef<number | null>(null)
@@ -54,6 +60,12 @@ export function RestProvider({ children }: { children: ReactNode }) {
   )
 
   const dismissRest = useCallback(() => setRest(null), [])
+  const minimizeRest = useCallback(
+    () => setMinimizedFor(activeRest?.startedAt ?? null),
+    [activeRest?.startedAt],
+  )
+  const expandRest = useCallback(() => setMinimizedFor(null), [])
+  const minimized = activeRest !== null && minimizedFor === activeRest.startedAt
 
   // Prepare the notification channel and clear alerts left over from a prior
   // process before we reschedule the restored timer.
@@ -148,7 +160,15 @@ export function RestProvider({ children }: { children: ReactNode }) {
 
   return (
     <RestContext.Provider
-      value={{ rest: activeRest, resting: activeRest?.blocked ?? false, startRest, dismissRest }}
+      value={{
+        rest: activeRest,
+        resting: activeRest?.blocked ?? false,
+        minimized,
+        startRest,
+        dismissRest,
+        minimizeRest,
+        expandRest,
+      }}
     >
       {children}
     </RestContext.Provider>

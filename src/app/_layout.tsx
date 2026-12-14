@@ -12,6 +12,7 @@ import { Platform } from 'react-native'
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { SummaryOverlay } from '../components/SummarySheet'
+import { RestTimerHost } from '../components/RestTimerOverlay'
 import { AppProvider } from '../store/AppProvider'
 import { RestProvider } from '../store/RestProvider'
 import { useApp } from '../store/context'
@@ -87,6 +88,7 @@ function RootNavigator() {
       </Stack>
       {data.settings.setupComplete && data.activeSession && <SessionKeepAwake />}
       {data.settings.setupComplete && <SummaryOverlay />}
+      <RestTimerHost />
     </NavigationThemeProvider>
   )
 }

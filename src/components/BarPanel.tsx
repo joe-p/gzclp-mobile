@@ -21,7 +21,7 @@ import { RepStepper } from './ui/Steppers'
  */
 export function BarPanel() {
   const { data, dispatch } = useApp()
-  const { rest, startRest, dismissRest } = useRest()
+  const { rest, startRest, dismissRest, minimized, expandRest } = useRest()
   const styles = useStyles(createStyles)
   const { colors } = useTheme()
   const session = data.activeSession
@@ -90,7 +90,8 @@ export function BarPanel() {
 
   let actions = null
   if (rest) {
-    actions = (
+    const fullScreen = data.settings.restFullScreen && !minimized
+    actions = fullScreen ? null : (
       <RestTimerBar
         key={rest.startedAt}
         startedAt={rest.startedAt}
@@ -98,6 +99,7 @@ export function BarPanel() {
         max={rest.max}
         haptics={data.settings.haptics}
         onDismiss={dismissRest}
+        onExpand={data.settings.restFullScreen ? expandRest : undefined}
       />
     )
   } else if (nextIsWarmup) {

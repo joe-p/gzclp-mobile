@@ -460,6 +460,24 @@ export function SettingsScreen() {
           <Row>
             <View style={styles.settingText}>
               <AppText variant="small" style={styles.settingTitle}>
+                Full-screen timer
+              </AppText>
+              <AppText variant="tiny" tone="muted">
+                Take over the screen while you rest so the countdown is readable from a distance
+              </AppText>
+            </View>
+            <Toggle
+              value={data.settings.restFullScreen}
+              onChange={(value) =>
+                dispatch({ type: 'updateSettings', patch: { restFullScreen: value } })
+              }
+              accessibilityLabel="Full-screen rest timer"
+            />
+          </Row>
+          <Divider />
+          <Row>
+            <View style={styles.settingText}>
+              <AppText variant="small" style={styles.settingTitle}>
                 Haptics
               </AppText>
               <AppText variant="tiny" tone="muted">
