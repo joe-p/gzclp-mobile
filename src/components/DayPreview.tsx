@@ -1,5 +1,6 @@
 import { View, StyleSheet } from 'react-native'
 import { e1rmForStage, weightFor1rm } from '../domain/onerm'
+import { workoutTimeEstimate } from '../domain/overview'
 import { resolveLift, schemeLabel, stageSpec, trackKey } from '../domain/program'
 import { levelForLift } from '../domain/standards'
 import type { ProgramDay } from '../domain/types'
@@ -20,6 +21,16 @@ import { TierDot } from './ui/TierDot'
 export function DayPreview({ day }: { day: ProgramDay }) {
   const { data } = useApp()
   const styles = useStyles(createStyles)
+  const estimate = workoutTimeEstimate(
+    day,
+    data.tracks,
+    data.settings.restByTier,
+    data.settings.plates.bar,
+  )
+  const minMinutes = Math.round(estimate.minSeconds / 60)
+  const maxMinutes = Math.max(minMinutes, Math.round(estimate.maxSeconds / 60))
+  const estimateLabel =
+    minMinutes === maxMinutes ? `~${minMinutes} min` : `~${minMinutes}–${maxMinutes} min`
 
   return (
     <View style={styles.list}>
@@ -120,6 +131,18 @@ export function DayPreview({ day }: { day: ProgramDay }) {
           </View>
         )
       })}
+      <View
+        style={styles.estimate}
+        accessible
+        accessibilityLabel={`Estimated workout time ${estimateLabel}`}
+      >
+        <AppText variant="caption" tone="dim" style={styles.estimateLabel}>
+          Estimated time
+        </AppText>
+        <AppText variant="caption" tone="muted" style={styles.estimateValue}>
+          {estimateLabel}
+        </AppText>
+      </View>
     </View>
   )
 }
@@ -135,6 +158,25 @@ const createStyles = (colors: Colors) => StyleSheet.create({
   },
   last: {
     borderBottomWidth: 0,
+  },
+  estimate: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+    paddingTop: 10,
+    marginTop: 4,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+  },
+  estimateLabel: {
+    fontSize: 11.5,
+    fontWeight: '500',
+  },
+  estimateValue: {
+    fontSize: 11.5,
+    fontWeight: '600',
+    fontVariant: ['tabular-nums'],
   },
   row: {
     flexDirection: 'row',
